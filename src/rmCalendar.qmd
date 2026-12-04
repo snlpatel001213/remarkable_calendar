@@ -1,0 +1,64 @@
+AFFECT [[4911547370760691430]]
+TRAVERSE ?#[[15885405667098360701]]
+LOCATE AFTER [[5882927607508357618]]#[[8399470819241482942]]
+INSERT {
+    // -------------------------------------------------------------------------
+    // rmCalendar for reMarkable OS 3.29.1.0 (Pre-Hashed xovi QMD)
+    // Hooks /qml/device/view/navigator/Sidebar.qml -> filterColumn (after filterTags)
+    // Lazy-loads /home/root/.config/rmCalendar/CalendarApp.qml on top-level root.
+    // -------------------------------------------------------------------------
+    ~&425121728314878811&~.~&452264033555071090&~ {
+        ~&5972374&~: rmCalendarSidebarItem
+        ~&8399878573055752961&~: "rmCalendarSidebarItem"
+        ~&6504315758&~: "Calendar"
+        ~&8399601734642709923&~: ~&"8609871243845503818&~
+        ~&484431552542639914&~: rmCalendarSidebarItem.calendarInstance !== null && rmCalendarSidebarItem.calendarInstance.visible
+        ~&7081629735527&~.~&17520348323745447649&~: ~&7081293686258&~.~&7082020628281&~.~&15061686673205541622&~
+        ~&7081629735527&~.~&7797818826744279624&~: ~&7083038346995&~.~&214646099849&~
+
+        property var calendarInstance: null
+
+        function ensureCalendar() {
+            if (rmCalendarSidebarItem.calendarInstance) {
+                return rmCalendarSidebarItem.calendarInstance;
+            }
+            try {
+                var topRoot = ~&6504254477&~;
+                while (topRoot && topRoot.parent) {
+                    topRoot = topRoot.parent;
+                }
+                if (!topRoot) {
+                    ~&233724020023100&~.log("[rmCalendar] Could not locate top-level window root item.");
+                    return null;
+                }
+
+                var comp = ~&5971598&~.createComponent("file:///home/root/.config/rmCalendar/CalendarApp.qml");
+                if (comp.status === Component.Ready) {
+                    var app = comp.createObject(topRoot, {});
+                    if (app) {
+                        rmCalendarSidebarItem.calendarInstance = app;
+                        return app;
+                    }
+                } else {
+                    ~&233724020023100&~.log("[rmCalendar] Failed to load CalendarApp.qml: " + comp.errorString());
+                }
+            } catch (e) {
+                ~&233724020023100&~.log("[rmCalendar] Creation exception: " + e);
+            }
+            return null;
+        }
+
+        ~&254542236275632405&~: {
+            ~&6504254477&~.~&7083211098251&~();
+            var cal = rmCalendarSidebarItem.ensureCalendar();
+            if (cal) {
+                ~&233724020023100&~.log("[rmCalendar] Opening calendar overlay");
+                cal.openCalendar();
+            } else {
+                ~&233724020023100&~.log("[rmCalendar] Calendar unavailable; check /home/root/.config/rmCalendar/CalendarApp.qml");
+            }
+        }
+    }
+}
+END TRAVERSE
+END AFFECT
